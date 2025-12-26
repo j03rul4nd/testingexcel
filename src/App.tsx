@@ -11,7 +11,7 @@ type Producto = {
   precioVenta: number;
   envioEstandar: number;
   envioRapido: number;
-  tipoEnvio: 'estandar' | 'rapido';
+  tipoEnvio: 'estandar' | 'rapido' | string;
   comisionBuckydrop: number;
   tasaCambio: number;
   categoria: string;
@@ -396,10 +396,16 @@ const DropshippingCalculator = () => {
   }, [products, searchTerm, filterCategoria]);
 
   const updateProduct = (id: number, field: keyof Producto, value: string | number) => {
-    setProducts(products.map(p => 
-    p.id === id ? { ...p, [field]: field === 'tipoEnvio' ? value : (parseFloat(value as string) || 0) } : p
-    ));
-  };
+    setProducts(products.map(p => {
+      if (p.id !== id) return p;
+      
+      if (field === 'tipoEnvio') {
+        return { ...p, [field]: value as 'estandar' | 'rapido' };
+      }
+      
+      return { ...p, [field]: parseFloat(value as string) || 0 };
+    }));
+  }; 
 
   const aplicarPrecioSugerido = (id: number, margen: number) => {
     const producto = products.find(p => p.id === id);
