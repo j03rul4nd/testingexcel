@@ -1,6 +1,24 @@
 import { useState, useMemo } from 'react';
 import { Download, Plus, Trash2, Search, DollarSign, TrendingUp, Package, Truck, AlertCircle } from 'lucide-react';
 
+// Define el tipo del producto
+type Producto = {
+  id: number;
+  nombre: string;
+  inventario: number;
+  variantes: number;
+  precioCompra: number;
+  precioVenta: number;
+  envioEstandar: number;
+  envioRapido: number;
+  tipoEnvio: 'estandar' | 'rapido';
+  comisionBuckydrop: number;
+  tasaCambio: number;
+  categoria: string;
+  proveedor: string;
+  estado: string;
+  pesoEstimado: number;
+};
 const DropshippingCalculator = () => {
   const [products, setProducts] = useState([
     {
@@ -334,7 +352,7 @@ const DropshippingCalculator = () => {
 
   const categorias = [...new Set(products.map(p => p.categoria))].sort();
 
-  const calcularCostesEUR = (producto) => {
+  const calcularCostesEUR = (producto: Producto) => {
     const precioCompraEUR = producto.precioCompra * producto.tasaCambio;
     const envioSeleccionado = producto.tipoEnvio === 'rapido' ? producto.envioRapido : producto.envioEstandar;
     const envioEUR = envioSeleccionado * producto.tasaCambio;
@@ -348,7 +366,7 @@ const DropshippingCalculator = () => {
     };
   };
 
-  const calcularMargen = (producto) => {
+  const calcularMargen = (producto: Producto) => {
     const { costeTotal } = calcularCostesEUR(producto);
     const precioVenta = producto.precioVenta;
     
@@ -361,7 +379,7 @@ const DropshippingCalculator = () => {
     return { margenBruto, margenPorcentaje, roi };
   };
 
-  const sugerirPrecio = (producto, margenObjetivo = 100) => {
+  const sugerirPrecio = (producto: Producto, margenObjetivo = 100) => {
     const { costeTotal } = calcularCostesEUR(producto);
     // Margen objetivo 100% = duplicar precio (2x)
     // Margen objetivo 150% = 2.5x
@@ -377,16 +395,16 @@ const DropshippingCalculator = () => {
     });
   }, [products, searchTerm, filterCategoria]);
 
-  const updateProduct = (id, field, value) => {
+  const updateProduct = (id: number, field: keyof Producto, value: string | number) => {
     setProducts(products.map(p => 
-      p.id === id ? { ...p, [field]: field === 'tipoEnvio' ? value : (parseFloat(value) || 0) } : p
+    p.id === id ? { ...p, [field]: field === 'tipoEnvio' ? value : (parseFloat(value as string) || 0) } : p
     ));
   };
 
-  const aplicarPrecioSugerido = (id, margen) => {
+  const aplicarPrecioSugerido = (id: number, margen: number) => {
     const producto = products.find(p => p.id === id);
     if (producto) {
-      const precioSugerido = sugerirPrecio(producto, margen);
+    const precioSugerido = sugerirPrecio(producto, margen);
       updateProduct(id, 'precioVenta', precioSugerido);
     }
   };
