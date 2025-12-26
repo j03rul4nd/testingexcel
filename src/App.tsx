@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Download, Plus, Trash2, Search, DollarSign, TrendingUp, Package, Truck, AlertCircle } from 'lucide-react';
+import { Download, DollarSign, TrendingUp, Package, Truck, AlertCircle } from 'lucide-react';
 
 // Define el tipo del producto
 type Producto = {
